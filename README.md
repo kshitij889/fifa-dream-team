@@ -37,16 +37,13 @@ Devices connect directly to the host's browser using WebRTC through [PeerJS](htt
 Very strict networks (some office/school Wi-Fi or mobile carriers) can block direct connections. If someone can't connect, ask them to switch networks (e.g. from mobile data to Wi-Fi). You can also run your own PeerJS server (`npx peer --port 9000`) and point the site at it with
 `?peerHost=your.host&peerPort=443&peerPath=/`.
 
-## Player pool
+## Player pool: official EA ratings
 
-`players.js` holds ~220 top men's players. **The overall ratings are estimates and some clubs may be out of date.** To use the official FC 27 ratings, go to **Players → Import CSV** and import a file with these columns:
+`players.js` holds every **men's player rated 78+ in EA SPORTS FC 27** (about 870 players), downloaded from EA's official ratings site, https://www.ea.com/games/ea-sports-fc/ratings.
 
-```csv
-name,position,club,nation,overall
-Kylian Mbappé,ST,Real Madrid,France,91
-```
-
-You can also add a single player with **Players → ＋ Add player**.
+- **Automatic refresh:** EA updates ratings every few weeks. The *Update player ratings* GitHub Action checks twice a week (Mon & Thu) and commits a new `players.js` whenever anything changed. You can also run it by hand from the repo's **Actions** tab, or locally with `node scripts/update-players.mjs` (pass a number to change the minimum overall, e.g. `node scripts/update-players.mjs 75`).
+- **Auction already under way?** After the list updates, the host refreshes the page and presses **Players → ↻ Apply latest ratings**. Ratings, clubs and positions are updated, new players are added, and every sale and bid is kept.
+- **Your own list:** **Players → Import CSV** with columns `name,position,club,nation,overall` replaces the pool (and resets the auction). **＋ Add player** adds one player.
 
 ## Hosting
 

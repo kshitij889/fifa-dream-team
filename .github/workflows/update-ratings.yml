@@ -1,0 +1,31 @@
+name: Update player ratings
+
+on:
+  schedule:
+    - cron: "17 6 * * 1,4"   # Mondays and Thursdays, 06:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download latest EA FC ratings
+        run: node scripts/update-players.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- players.js; then
+            echo "Ratings unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add players.js
+          git commit -m "Update player ratings from EA ($(date -u +%F))"
+          git push

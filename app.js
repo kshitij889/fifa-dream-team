@@ -32,7 +32,11 @@
   const cleanCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
   function buildDefaultPlayers() {
-    return (window.DEFAULT_PLAYERS || []).map(([name, pos, club, nation, ovr], i) => ({ id: "p" + i, name, pos, club, nation, ovr }));
+    // Rows are [eaId, name, pos, club, nation, ovr]; older lists had no eaId.
+    return (window.DEFAULT_PLAYERS || []).map((r, i) => {
+      const [eaId, name, pos, club, nation, ovr] = typeof r[0] === "number" ? r : [null, ...r];
+      return { id: eaId != null ? "ea" + eaId : "p" + i, name, pos, club, nation, ovr };
+    });
   }
   function freshState() {
     return {
@@ -228,6 +232,32 @@
     state.sales = state.sales.filter((x) => x.playerId !== playerId);
     addLog(`↩ <b>${esc(p.name)}</b> released by ${esc(m.name)} (refund ${fmt(s.price)})`);
     commit();
+  }
+
+  // Bring the auction's player pool up to date with the bundled players.js (e.g. after EA's
+  // fortnightly ratings update) without losing any sales or bids.
+  function applyLatestRatings() {
+    const latest = buildDefaultPlayers();
+    const byId = new Map(state.players.map((p) => [p.id, p]));
+    const byName = new Map(state.players.map((p) => [p.name.toLowerCase(), p]));
+    let changed = 0, added = 0;
+    for (const n of latest) {
+      const cur = byId.get(n.id) || byName.get(n.name.toLowerCase());
+      if (!cur) { added++; continue; }
+      if (cur.ovr !== n.ovr || cur.club !== n.club || cur.pos !== n.pos || cur.nation !== n.nation) changed++;
+    }
+    if (!changed && !added) return toast(`Already up to date (ratings from ${window.PLAYERS_UPDATED || "the bundled list"}).`);
+    if (!confirm(`Apply the latest ratings${window.PLAYERS_UPDATED ? ` (${window.PLAYERS_UPDATED})` : ""}? ${changed} players change and ${added} are new. Sales and bids are kept.`)) return;
+    checkpoint();
+    for (const n of latest) {
+      const cur = byId.get(n.id) || byName.get(n.name.toLowerCase());
+      if (cur) Object.assign(cur, { name: n.name, pos: n.pos, club: n.club, nation: n.nation, ovr: n.ovr });
+      else state.players.push(n);
+    }
+    state.playersRev = (state.playersRev || 0) + 1;
+    addLog(`↻ Ratings updated: ${changed} changed, ${added} new players`);
+    commit();
+    toast("Latest ratings applied.");
   }
 
   function addManager(name, extra = {}) {
@@ -708,6 +738,7 @@
   let sortKey = "ovr", sortDir = -1;
   const TABLE_LIMIT = 600;
   function renderPlayers() {
+    $("#ratings-date").textContent = window.PLAYERS_UPDATED ? `Official EA ratings, downloaded ${window.PLAYERS_UPDATED}.` : "";
     fillPosSelect($("#pl-pos"));
     const q = $("#pl-search").value.trim(), f = $("#pl-pos").value, status = $("#pl-status").value;
     const sold = soldMap();
@@ -861,6 +892,7 @@
         commit();
         return toast("Player added.");
       }
+      case "btn-apply-ratings": return applyLatestRatings();
       case "btn-export":
         return download(`dream-team-auction-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), "application/json");
       case "btn-reset-auction":

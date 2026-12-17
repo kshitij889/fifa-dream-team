@@ -102,13 +102,15 @@
         <div class="panel-head">
           <h2>Player pool</h2>
           <div class="row gap">
+            <button id="btn-apply-ratings" class="btn ghost small host-only" title="Update ratings to the latest list without losing sales">↻ Apply latest ratings</button>
             <label class="btn ghost small host-only">⬆ Import CSV<input id="csv-input" type="file" accept=".csv,text/csv" hidden /></label>
             <button id="btn-add-player" class="btn ghost small host-only">＋ Add player</button>
           </div>
         </div>
         <p class="muted small">
-          Ratings and clubs in the default list are estimates. Import the official FC 27 list as a CSV with
-          columns <code>name,position,club,nation,overall</code> (importing replaces the pool and resets the auction).
+          <span id="ratings-date"></span> EA updates ratings every few weeks and this list refreshes itself weekly.
+          If ratings change during an auction, the host can press <b>↻ Apply latest ratings</b> after a page refresh, and all sales are kept.
+          You can also import your own list as a CSV with columns <code>name,position,club,nation,overall</code> (this replaces the pool and resets the auction).
         </p>
         <div class="filters">
           <input id="pl-search" type="search" placeholder="Search…" />
