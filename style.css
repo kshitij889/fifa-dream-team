@@ -205,9 +205,37 @@ dialog h3 { margin-bottom: .8rem; }
 .toast {
   position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(150%);
   background: var(--panel2); border: 1px solid var(--accent); padding: .7rem 1.1rem; border-radius: 12px;
-  transition: transform .25s ease; font-weight: 600; z-index: 50; max-width: 90vw;
+  transition: transform .25s ease, opacity .25s ease; font-weight: 600; z-index: 50; max-width: 90vw;
+  opacity: 0; pointer-events: none;
 }
-.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 .toast.error { border-color: var(--danger); }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .pop { animation: pop .3s ease; }
+
+/* ---------- Party / lobby ---------- */
+body.guest .host-only { display: none !important; }
+.center { text-align: center; }
+.lobby { position: fixed; inset: 0; z-index: 40; overflow: auto; background: var(--bg); display: grid; place-items: center; padding: 1.5rem; }
+.lobby-inner { width: min(860px, 100%); }
+.lobby-hero { text-align: center; margin-bottom: 1.5rem; }
+.lobby-hero h1 { font-size: 2rem; margin: .3rem 0; }
+.ball.big { font-size: 3.5rem; }
+.lobby-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.lobby-card { display: flex; flex-direction: column; gap: .7rem; margin: 0; }
+.lobby-card .btn { justify-content: center; }
+.code-input { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; font-size: 1.2rem; }
+.lobby-status { min-height: 1.5rem; font-weight: 600; color: var(--gold); }
+.lobby-status.error { color: var(--danger); }
+.party-chip { display: flex; align-items: center; gap: .5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .4rem .3rem .9rem; font-size: .9rem; }
+.party-chip .code { font-weight: 900; letter-spacing: .15em; color: var(--gold); }
+.conn-bar { text-align: center; padding: .45rem; background: #3d2f12; color: var(--gold); font-weight: 600; font-size: .9rem; }
+.conn-bar.error { background: #3d1515; color: var(--danger); }
+.online { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; background: #4b5d52; flex: none; }
+.online.on { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.bidder.mine:not(:disabled) { border-color: var(--accent); background: #1d3a2a; }
+.bidder.mine .bname::after { content: "you"; font-size: .65rem; background: var(--accent); color: var(--accent-ink); padding: 0 .35rem; border-radius: 99px; margin-left: .2rem; }
+.my-bid { display: flex; gap: .5rem; justify-content: center; margin: .25rem 0 .75rem; flex-wrap: wrap; }
+.party-code-big { font-size: 2.2rem; font-weight: 900; letter-spacing: .3em; color: var(--gold); }
+.bidder .bcta.muted { color: var(--muted); font-weight: 600; }
+#add-manager input { flex: 1; min-width: 0; }

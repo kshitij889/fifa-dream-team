@@ -15,6 +15,7 @@
         <p class="sub">FC 27 men's players · bid, build, brag</p>
       </div>
     </div>
+    <div id="party-chip" class="party-chip hidden"></div>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-view="auction">Auction</button>
       <button class="tab" data-view="teams">Teams</button>
@@ -23,6 +24,34 @@
     </nav>
   </header>
 
+  <div id="lobby" class="lobby hidden">
+    <div class="lobby-inner">
+      <div class="lobby-hero">
+        <span class="ball big">⚽</span>
+        <h1>Dream Team Auction</h1>
+        <p class="muted">Bid on FC 27 men's players with your friends. 100 units each, players start at 2, bids go up by 0.5, and you need at least 18 players.</p>
+      </div>
+      <div class="lobby-cards">
+        <form id="join-form" class="panel lobby-card">
+          <h2>Join a party</h2>
+          <p class="muted small">Someone else is hosting? Enter your name and their party code.</p>
+          <input id="join-name" placeholder="Your name" maxlength="24" required autocomplete="nickname" />
+          <input id="join-code" placeholder="Party code" maxlength="8" required autocapitalize="characters" autocomplete="off" class="code-input" />
+          <button class="btn big">Join party</button>
+        </form>
+        <form id="host-form" class="panel lobby-card">
+          <h2>Host a party</h2>
+          <p class="muted small">You get a party code to share. You run the auction (sold, pass, undo, rules) and can bid too. Keep this tab open until the auction ends.</p>
+          <input id="host-name" placeholder="Your name" maxlength="24" required autocomplete="nickname" />
+          <button class="btn big">Create party</button>
+        </form>
+      </div>
+      <p class="center small"><a href="#" id="btn-local" class="muted">Or run it on one shared screen (no party code) →</a></p>
+      <p id="lobby-status" class="center lobby-status"></p>
+    </div>
+  </div>
+
+  <div id="conn-bar" class="conn-bar hidden"></div>
   <div id="rules-bar" class="rules-bar"></div>
   <div id="banner" class="banner hidden"></div>
 
@@ -49,7 +78,7 @@
         </div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h2>Managers</h2><button id="btn-undo" class="btn ghost small">↶ Undo</button></div>
+        <div class="panel-head"><h2>Managers</h2><button id="btn-undo" class="btn ghost small host-only">↶ Undo</button></div>
         <div id="manager-strip" class="manager-strip"></div>
       </div>
       <div class="panel">
@@ -73,8 +102,8 @@
         <div class="panel-head">
           <h2>Player pool</h2>
           <div class="row gap">
-            <label class="btn ghost small">⬆ Import CSV<input id="csv-input" type="file" accept=".csv,text/csv" hidden /></label>
-            <button id="btn-add-player" class="btn ghost small">＋ Add player</button>
+            <label class="btn ghost small host-only">⬆ Import CSV<input id="csv-input" type="file" accept=".csv,text/csv" hidden /></label>
+            <button id="btn-add-player" class="btn ghost small host-only">＋ Add player</button>
           </div>
         </div>
         <p class="muted small">
@@ -100,8 +129,8 @@
       <div class="setup-grid">
         <div class="panel">
           <h2>Managers</h2>
-          <p class="muted small">Everyone bidding in the auction. Add at least two.</p>
-          <form id="add-manager" class="row gap">
+          <p class="muted small host-only">People who join with the party code show up here automatically. You can also add someone by hand and bid for them.</p>
+          <form id="add-manager" class="row gap host-only">
             <input id="manager-name" placeholder="Manager name" maxlength="24" required />
             <button class="btn">Add</button>
           </form>
@@ -115,7 +144,7 @@
             <label>Bid increment <input type="number" name="increment" min="0.5" step="0.5" /></label>
             <label>Minimum squad size <input type="number" name="minSquad" min="1" step="1" /></label>
             <label>Maximum squad size (0 = no limit) <input type="number" name="maxSquad" min="0" step="1" /></label>
-            <button class="btn">Save rules</button>
+            <button class="btn host-only">Save rules</button>
           </form>
           <p class="muted small">
             Budget guard: a manager can never bid so much that they couldn't afford the starting price for every
@@ -123,6 +152,10 @@
           </p>
         </div>
         <div class="panel">
+          <h2>Party</h2>
+          <div id="party-info"></div>
+        </div>
+        <div class="panel host-only">
           <h2>Save &amp; restore</h2>
           <p class="muted small">The auction autosaves in this browser. Back it up or move it to another device:</p>
           <div class="row gap wrap">
@@ -152,6 +185,7 @@
 
   <div id="toast" class="toast"></div>
 
+  <script src="vendor/peerjs.min.js"></script>
   <script src="players.js"></script>
   <script src="app.js"></script>
 </body>
