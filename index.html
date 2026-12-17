@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FIFA Dream Team Auction</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="ball">⚽</span>
+      <div>
+        <h1>Dream Team Auction</h1>
+        <p class="sub">FC 27 men's players · bid, build, brag</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="auction">Auction</button>
+      <button class="tab" data-view="teams">Teams</button>
+      <button class="tab" data-view="players">Players</button>
+      <button class="tab" data-view="setup">Setup</button>
+    </nav>
+  </header>
+
+  <div id="rules-bar" class="rules-bar"></div>
+  <div id="banner" class="banner hidden"></div>
+
+  <main>
+    <!-- AUCTION -->
+    <section id="view-auction" class="view active">
+      <div class="auction-grid">
+        <div class="panel block-panel">
+          <div id="block"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Nominate a player</h2>
+            <div class="row gap">
+              <span id="nominator" class="muted"></span>
+              <button id="btn-random" class="btn ghost small">🎲 Random</button>
+            </div>
+          </div>
+          <div class="filters">
+            <input id="nom-search" type="search" placeholder="Search name, club, nation…" />
+            <select id="nom-pos"></select>
+          </div>
+          <div id="nom-list" class="nom-list"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Managers</h2><button id="btn-undo" class="btn ghost small">↶ Undo</button></div>
+        <div id="manager-strip" class="manager-strip"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Auction log</h2></div>
+        <ol id="log" class="log"></ol>
+      </div>
+    </section>
+
+    <!-- TEAMS -->
+    <section id="view-teams" class="view">
+      <div class="panel-head">
+        <h2>Squads</h2>
+        <button id="btn-export-teams" class="btn ghost small">⬇ Export squads CSV</button>
+      </div>
+      <div id="teams" class="teams"></div>
+    </section>
+
+    <!-- PLAYERS -->
+    <section id="view-players" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Player pool</h2>
+          <div class="row gap">
+            <label class="btn ghost small">⬆ Import CSV<input id="csv-input" type="file" accept=".csv,text/csv" hidden /></label>
+            <button id="btn-add-player" class="btn ghost small">＋ Add player</button>
+          </div>
+        </div>
+        <p class="muted small">
+          Ratings and clubs in the default list are estimates. Import the official FC 27 list as a CSV with
+          columns <code>name,position,club,nation,overall</code> (importing replaces the pool and resets the auction).
+        </p>
+        <div class="filters">
+          <input id="pl-search" type="search" placeholder="Search…" />
+          <select id="pl-pos"></select>
+          <select id="pl-status">
+            <option value="all">All</option>
+            <option value="available">Available</option>
+            <option value="sold">Sold</option>
+            <option value="unsold">Passed (unsold)</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table id="pl-table" class="table"></table></div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="view-setup" class="view">
+      <div class="setup-grid">
+        <div class="panel">
+          <h2>Managers</h2>
+          <p class="muted small">Everyone bidding in the auction. Add at least two.</p>
+          <form id="add-manager" class="row gap">
+            <input id="manager-name" placeholder="Manager name" maxlength="24" required />
+            <button class="btn">Add</button>
+          </form>
+          <ul id="manager-list" class="manager-list"></ul>
+        </div>
+        <div class="panel">
+          <h2>Rules</h2>
+          <form id="rules-form" class="rules-form">
+            <label>Budget per manager <input type="number" name="budget" min="1" step="0.5" /></label>
+            <label>Starting price per player <input type="number" name="startPrice" min="0.5" step="0.5" /></label>
+            <label>Bid increment <input type="number" name="increment" min="0.5" step="0.5" /></label>
+            <label>Minimum squad size <input type="number" name="minSquad" min="1" step="1" /></label>
+            <label>Maximum squad size (0 = no limit) <input type="number" name="maxSquad" min="0" step="1" /></label>
+            <button class="btn">Save rules</button>
+          </form>
+          <p class="muted small">
+            Budget guard: a manager can never bid so much that they couldn't afford the starting price for every
+            remaining slot needed to reach the minimum squad.
+          </p>
+        </div>
+        <div class="panel">
+          <h2>Save &amp; restore</h2>
+          <p class="muted small">The auction autosaves in this browser. Back it up or move it to another device:</p>
+          <div class="row gap wrap">
+            <button id="btn-export" class="btn ghost">⬇ Download backup</button>
+            <label class="btn ghost">⬆ Restore backup<input id="backup-input" type="file" accept=".json,application/json" hidden /></label>
+          </div>
+          <hr />
+          <div class="row gap wrap">
+            <button id="btn-reset-auction" class="btn danger">Reset auction (keep managers)</button>
+            <button id="btn-reset-all" class="btn danger">Reset everything</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dialog">
+    <form method="dialog" id="dialog-form">
+      <h3 id="dialog-title"></h3>
+      <div id="dialog-body"></div>
+      <div class="row gap end">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="ok" id="dialog-ok" class="btn">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="players.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
